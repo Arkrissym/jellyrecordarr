@@ -134,12 +134,14 @@ def check_scheduled_recordings():
 
     for request in requests:
         movie_year = None
+        studio = None
         request_titles = [request["title"], request["originalTitle"]]
 
         try: # load current metadata
             d = tmdb.get_by_id(request["tmdbId"])
             request_titles = [d["title"], d["originalTitle"]]
             movie_year = int(d["year"])
+            studio = d["studio"]
         except Exception as e:
             print(f"Error while fetching current metadata: {e}")
         print(f"movie year: {movie_year}")
@@ -150,7 +152,15 @@ def check_scheduled_recordings():
                     request_titles.append(t)
         except ValueError as e:
             print(f"Error while fetching alternate titles: {e}")
-        
+
+        if studio is not None:
+            additional_titles = []
+            for title in request_titles:
+                t = studio + title
+                if not t in request_titles:
+                    additional_titles.append(t)
+            request_titles = request_titles + additional_titles
+
         request_titles = replace_chars_list(request_titles)
         print(request_titles)
 

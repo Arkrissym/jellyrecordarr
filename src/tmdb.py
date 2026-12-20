@@ -19,7 +19,8 @@ class Tmdb:
                 "title": data["title"],
                 "originalTitle": data["original_title"],
                 "tmdbId": data["id"],
-                "year": data["release_date"][:4] if "release_date" in data else None
+                "year": data["release_date"][:4] if "release_date" in data else None,
+                "studio": data["production_companies"][0]["name"] if "production_companies" in data and len(data["production_companies"]) > 0 else None
                 }
 
     @cached(cache=TTLCache(maxsize=4096, ttl=86400))
